@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>ApplyTrack — {% if mode == 'signup' %}Create Account{% else %}Sign In{% endif %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+/* ── Variables ── */
+:root {
+  --font-display: 'Syne', sans-serif;
+  --font-body:    'DM Sans', sans-serif;
+  --bg:           #0b0d14;
+  --bg-card:      #12151f;
+  --bg-input:     #1a1e2e;
+  --border:       rgba(255,255,255,.08);
+  --border-focus: rgba(79,142,247,.6);
+  --text-primary:   #f0f2f8;
+  --text-secondary: #8891aa;
+  --text-muted:     #454d66;
+  --blue:   #4f8ef7;
+  --purple: #a78bfa;
+  --green:  #3ecf8e;
+  --red:    #f75b5b;
+  --radius: 14px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text-primary);
+  min-height: 100vh;
+  display: flex;
+  overflow: hidden;
+}
+a { text-decoration: none; color: inherit; }
+button { cursor: pointer; border: none; font-family: var(--font-body); }
+
+/* ── Left Panel ── */
+.left-panel {
+  width: 55%;
+  background: linear-gradient(145deg, #0e1120 0%, #0b0d14 40%, #0f0b1a 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 60px 70px;
+  position: relative;
+  overflow: hidden;
+  border-right: 1px solid var(--border);
+}
+
+/* Ambient glow blobs */
+.left-panel::before {
+  content: '';
+  position: absolute;
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(79,142,247,.12) 0%, transparent 70%);
+  top: -100px; left: -100px;
+  pointer-events: none;
+}
+.left-panel::after {
+  content: '';
+  position: absolute;
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(167,139,250,.1) 0%, transparent 70%);
+  bottom: -80px; right: -60px;
+  pointer-events: none;
+}
+
+/* Logo */
+.auth-logo {
+  display: flex; align-items: center; gap: 14px;
+  margin-bottom: 64px; position: relative; z-index: 1;
+}
+.logo-mark {
+  width: 48px; height: 48px;
+  background: linear-gradient(135deg, var(--blue), var(--purple));
+  border-radius: 13px;
+  display: grid; place-items: center;
+  font-family: var(--font-display);
+  font-weight: 800; font-size: 1.1rem; color: #fff;
+}
+.logo-text { font-family: var(--font-display); font-weight: 800; font-size: 1.2rem; }
+.logo-sub  { font-size: .72rem; color: var(--text-muted); letter-spacing: .1em; text-transform: uppercase; }
+
+/* Hero copy */
+.hero { position: relative; z-index: 1; }
+.hero-tag {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(79,142,247,.1);
+  border: 1px solid rgba(79,142,247,.2);
+  border-radius: 99px;
+  padding: 6px 14px;
+  font-size: .76rem;
+  font-weight: 600;
+  color: var(--blue);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  margin-bottom: 22px;
+}
+.hero-tag::before { content: ''; width: 6px; height: 6px; background: var(--blue); border-radius: 50%; animation: pulse 2s ease-in-out infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(.8)} }
+
+.hero h1 {
+  font-family: var(--font-display);
+  font-size: 2.8rem;
+  font-weight: 800;
+  line-height: 1.1;
+  margin-bottom: 20px;
+  background: linear-gradient(135deg, #f0f2f8 30%, #8891aa 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero p {
+  color: var(--text-secondary);
+  font-size: 1.05rem;
+  line-height: 1.65;
+  max-width: 420px;
+  margin-bottom: 44px;
+}
+
+/* Feature list */
+.features { display: flex; flex-direction: column; gap: 14px; position: relative; z-index: 1; }
+.feature-item {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 18px;
+  background: rgba(255,255,255,.03);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  transition: border-color .2s;
+  animation: slideIn .5s ease forwards; opacity: 0;
+}
+.feature-item:hover { border-color: rgba(255,255,255,.12); }
+.feature-item:nth-child(1) { animation-delay: .1s; }
+.feature-item:nth-child(2) { animation-delay: .2s; }
+.feature-item:nth-child(3) { animation-delay: .3s; }
+@keyframes slideIn { to { opacity: 1; } }
+.feature-icon {
+  width: 36px; height: 36px; border-radius: 9px;
+  display: grid; place-items: center;
+  font-size: 1rem; flex-shrink: 0;
+}
+.fi-blue   { background: rgba(79,142,247,.15); }
+.fi-green  { background: rgba(62,207,142,.15); }
+.fi-purple { background: rgba(167,139,250,.15); }
+.feature-text strong { display: block; font-size: .9rem; font-weight: 600; margin-bottom: 2px; }
+.feature-text span   { font-size: .78rem; color: var(--text-secondary); }
+
+/* Floating cards decoration */
+.deco-cards {
+  position: absolute;
+  bottom: 40px; right: -10px;
+  display: flex; flex-direction: column; gap: 8px;
+  opacity: .4; z-index: 0;
+  transform: rotate(-8deg);
+  pointer-events: none;
+}
+.deco-card {
+  background: rgba(255,255,255,.04);
+  border: 1px solid rgba(255,255,255,.07);
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: .72rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  display: flex; align-items: center; gap: 8px;
+}
+.deco-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+
+/* ── Right Panel (Auth Form) ── */
+.right-panel {
+  width: 45%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 50px;
+  position: relative;
+  overflow-y: auto;
+}
+
+.auth-box {
+  width: 100%;
+  max-width: 400px;
+  animation: formIn .4s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes formIn { from { opacity:0; transform:translateY(16px) scale(.97); } to { opacity:1; transform:none; } }
+
+.auth-box h2 {
+  font-family: var(--font-display);
+  font-size: 1.85rem;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+.auth-box .subtitle {
+  color: var(--text-secondary);
+  font-size: .9rem;
+  margin-bottom: 36px;
+}
+.auth-box .subtitle strong { color: var(--text-primary); font-weight: 600; }
+
+/* Tabs */
+.auth-tabs {
+  display: flex;
+  background: rgba(255,255,255,.04);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 4px;
+  margin-bottom: 32px;
+}
+.auth-tab {
+  flex: 1; text-align: center;
+  padding: 9px;
+  border-radius: 7px;
+  font-size: .88rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all .2s;
+  background: transparent;
+  font-family: var(--font-display);
+}
+.auth-tab.active {
+  background: linear-gradient(135deg, var(--blue), var(--purple));
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(79,142,247,.3);
+}
+
+/* Forms */
+.form-section { display: none; }
+.form-section.active { display: block; }
+
+.field { margin-bottom: 18px; }
+.field label {
+  display: block;
+  font-size: .78rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  margin-bottom: 7px;
+}
+.field-wrap { position: relative; }
+.field-wrap svg {
+  position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+  width: 16px; height: 16px;
+  fill: none; stroke: var(--text-muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+  pointer-events: none;
+}
+.field input {
+  width: 100%;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  color: var(--text-primary);
+  padding: 12px 14px 12px 42px;
+  font-size: .95rem;
+  font-family: var(--font-body);
+  outline: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+.field input:focus {
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 3px rgba(79,142,247,.12);
+}
+.field input::placeholder { color: var(--text-muted); }
+
+/* Password toggle */
+.toggle-pw {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  background: transparent; color: var(--text-muted);
+  font-size: .78rem; padding: 4px 6px;
+  border-radius: 5px; transition: color .15s;
+}
+.toggle-pw:hover { color: var(--text-secondary); }
+
+/* Error */
+.field-error { display: none; font-size: .75rem; color: var(--red); margin-top: 6px; }
+.field.error input { border-color: var(--red); }
+.field.error .field-error { display: block; }
+
+/* Global form error */
+.form-error {
+  display: none;
+  background: rgba(247,91,91,.1);
+  border: 1px solid rgba(247,91,91,.25);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: .85rem;
+  color: var(--red);
+  margin-bottom: 16px;
+  text-align: center;
+}
+.form-error.show { display: block; }
+
+/* Password strength */
+.pw-strength { margin-top: 8px; display: none; }
+.pw-strength.show { display: block; }
+.pw-bars { display: flex; gap: 4px; margin-bottom: 4px; }
+.pw-bar { flex: 1; height: 3px; border-radius: 99px; background: var(--bg-input); transition: background .3s; }
+.pw-label { font-size: .72rem; color: var(--text-muted); }
+
+/* Submit */
+.btn-submit {
+  width: 100%;
+  background: linear-gradient(135deg, var(--blue), #6c63ff);
+  color: #fff;
+  border-radius: 9px;
+  padding: 13px;
+  font-size: 1rem;
+  font-weight: 700;
+  font-family: var(--font-display);
+  margin-top: 8px;
+  transition: opacity .2s, transform .2s;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  position: relative; overflow: hidden;
+}
+.btn-submit:hover:not(:disabled) { opacity: .88; transform: translateY(-1px); }
+.btn-submit:disabled { opacity: .6; cursor: not-allowed; }
+.btn-submit .spinner {
+  display: none;
+  width: 18px; height: 18px;
+  border: 2px solid rgba(255,255,255,.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+}
+.btn-submit.loading .spinner { display: block; }
+.btn-submit.loading .btn-text { display: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.divider {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: .78rem;
+  margin: 22px 0;
+  position: relative;
+}
+.divider::before, .divider::after {
+  content: '';
+  position: absolute; top: 50%;
+  width: calc(50% - 30px); height: 1px;
+  background: var(--border);
+}
+.divider::before { left: 0; }
+.divider::after  { right: 0; }
+
+.switch-link {
+  text-align: center; font-size: .88rem; color: var(--text-secondary); margin-top: 20px;
+}
+.switch-link a { color: var(--blue); font-weight: 600; transition: opacity .15s; }
+.switch-link a:hover { opacity: .75; }
+
+/* Terms */
+.terms { font-size: .76rem; color: var(--text-muted); text-align: center; margin-top: 18px; line-height: 1.5; }
+.terms a { color: var(--text-secondary); }
+
+/* ── Responsive ── */
+@media (max-width: 900px) {
+  .left-panel { display: none; }
+  .right-panel { width: 100%; padding: 40px 24px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── LEFT PANEL ── -->
+<div class="left-panel">
+  <div class="auth-logo">
+    <div class="logo-mark">AT</div>
+    <div>
+      <span class="logo-text">ApplyTrack</span>
+      <div class="logo-sub">Career Hub</div>
+    </div>
+  </div>
+
+  <div class="hero">
+    <div class="hero-tag">For Students & Freshers</div>
+    <h1>Your Job Hunt,<br>Finally Organised</h1>
+    <p>Stop losing track of applications in a messy spreadsheet. ApplyTrack keeps every opportunity visible, every deadline in check, and every follow-up on time.</p>
+
+    <div class="features">
+      <div class="feature-item">
+        <div class="feature-icon fi-blue">📋</div>
+        <div class="feature-text">
+          <strong>Track Every Application</strong>
+          <span>Jobs, internships, freelance — all in one place</span>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon fi-green">🔔</div>
+        <div class="feature-text">
+          <strong>Never Miss a Deadline</strong>
+          <span>Smart reminders so you always follow up in time</span>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon fi-purple">📊</div>
+        <div class="feature-text">
+          <strong>Visualize Your Pipeline</strong>
+          <span>See your progress from Applied → Offer at a glance</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Decorative cards -->
+  <div class="deco-cards">
+    <div class="deco-card"><div class="deco-dot" style="background:#4f8ef7"></div> Google — SWE Intern — Interview</div>
+    <div class="deco-card"><div class="deco-dot" style="background:#3ecf8e"></div> Razorpay — Backend Dev — Offer ✓</div>
+    <div class="deco-card"><div class="deco-dot" style="background:#a78bfa"></div> Swiggy — Data Analyst — Screening</div>
+  </div>
+</div>
+
+<!-- ── RIGHT PANEL ── -->
+<div class="right-panel">
+  <div class="auth-box">
+    <h2 id="panel-title">{% if mode == 'signup' %}Create Account{% else %}Welcome Back{% endif %}</h2>
+    <p class="subtitle" id="panel-subtitle">
+      {% if mode == 'signup' %}
+        Join thousands tracking their career journey.
+      {% else %}
+        Sign in to continue tracking your opportunities.
+      {% endif %}
+    </p>
+
+    <!-- Tabs -->
+    <div class="auth-tabs">
+      <button class="auth-tab {% if mode == 'login' %}active{% endif %}" id="tab-login" onclick="switchTab('login')">Sign In</button>
+      <button class="auth-tab {% if mode == 'signup' %}active{% endif %}" id="tab-signup" onclick="switchTab('signup')">Sign Up</button>
+    </div>
+
+    <!-- ── LOGIN FORM ── -->
+    <div class="form-section {% if mode == 'login' %}active{% endif %}" id="form-login">
+      <div class="form-error" id="login-error"></div>
+
+      <div class="field" id="lf-email-wrap">
+        <label>Email Address</label>
+        <div class="field-wrap">
+          <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          <input type="email" id="l-email" placeholder="you@example.com" autocomplete="email"/>
+        </div>
+        <div class="field-error" id="le-email">Please enter a valid email</div>
+      </div>
+
+      <div class="field" id="lf-pw-wrap">
+        <label>Password</label>
+        <div class="field-wrap">
+          <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+          <input type="password" id="l-pw" placeholder="Your password" autocomplete="current-password"/>
+          <button class="toggle-pw" onclick="togglePw('l-pw',this)" type="button">Show</button>
+        </div>
+        <div class="field-error" id="le-pw">Password is required</div>
+      </div>
+
+      <button class="btn-submit" id="btn-login" onclick="doLogin()">
+        <span class="btn-text">Sign In →</span>
+        <div class="spinner"></div>
+      </button>
+
+      <div class="switch-link">
+        Don't have an account? <a href="#" onclick="switchTab('signup');return false;">Sign Up free</a>
+      </div>
+    </div>
+
+    <!-- ── SIGNUP FORM ── -->
+    <div class="form-section {% if mode == 'signup' %}active{% endif %}" id="form-signup">
+      <div class="form-error" id="signup-error"></div>
+
+      <div class="field" id="sf-name-wrap">
+        <label>Full Name</label>
+        <div class="field-wrap">
+          <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <input type="text" id="s-name" placeholder="Rahul Sharma" autocomplete="name"/>
+        </div>
+        <div class="field-error" id="se-name">Name is required</div>
+      </div>
+
+      <div class="field" id="sf-email-wrap">
+        <label>Email Address</label>
+        <div class="field-wrap">
+          <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          <input type="email" id="s-email" placeholder="you@example.com" autocomplete="email"/>
+        </div>
+        <div class="field-error" id="se-email">Please enter a valid email</div>
+      </div>
+
+      <div class="field" id="sf-pw-wrap">
+        <label>Password</label>
+        <div class="field-wrap">
+          <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+          <input type="password" id="s-pw" placeholder="At least 6 characters" autocomplete="new-password" oninput="checkStrength(this.value)"/>
+          <button class="toggle-pw" onclick="togglePw('s-pw',this)" type="button">Show</button>
+        </div>
+        <div class="field-error" id="se-pw">Password must be at least 6 characters</div>
+        <div class="pw-strength" id="pw-strength">
+          <div class="pw-bars">
+            <div class="pw-bar" id="bar1"></div>
+            <div class="pw-bar" id="bar2"></div>
+            <div class="pw-bar" id="bar3"></div>
+            <div class="pw-bar" id="bar4"></div>
+          </div>
+          <div class="pw-label" id="pw-label">Enter a password</div>
+        </div>
+      </div>
+
+      <div class="field" id="sf-cpw-wrap">
+        <label>Confirm Password</label>
+        <div class="field-wrap">
+          <svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <input type="password" id="s-cpw" placeholder="Repeat password" autocomplete="new-password"/>
+        </div>
+        <div class="field-error" id="se-cpw">Passwords do not match</div>
+      </div>
+
+      <button class="btn-submit" id="btn-signup" onclick="doSignup()">
+        <span class="btn-text">Create Account →</span>
+        <div class="spinner"></div>
+      </button>
+
+      <div class="terms">
+        By signing up you agree to our <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.
+      </div>
+
+      <div class="switch-link" style="margin-top:14px">
+        Already have an account? <a href="#" onclick="switchTab('login');return false;">Sign In</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Tab switch ──────────────────────────────────────────────────────
+function switchTab(tab) {
+  document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+  document.getElementById('tab-signup').classList.toggle('active', tab === 'signup');
+  document.getElementById('form-login').classList.toggle('active', tab === 'login');
+  document.getElementById('form-signup').classList.toggle('active', tab === 'signup');
+
+  const titles = { login: ['Welcome Back', 'Sign in to continue tracking your opportunities.'],
+                   signup: ['Create Account', 'Join thousands tracking their career journey.'] };
+  document.getElementById('panel-title').textContent    = titles[tab][0];
+  document.getElementById('panel-subtitle').textContent = titles[tab][1];
+  clearErrors();
+}
+
+// ── Helpers ─────────────────────────────────────────────────────────
+function togglePw(id, btn) {
+  const el = document.getElementById(id);
+  if (el.type === 'password') { el.type = 'text';     btn.textContent = 'Hide'; }
+  else                        { el.type = 'password'; btn.textContent = 'Show'; }
+}
+
+function setLoading(btn, on) {
+  btn.disabled = on;
+  btn.classList.toggle('loading', on);
+}
+
+function showError(id, msg) {
+  const el = document.getElementById(id);
+  el.textContent = msg;
+  el.classList.add('show');
+}
+
+function clearErrors() {
+  document.querySelectorAll('.form-error').forEach(e => e.classList.remove('show'));
+  document.querySelectorAll('.field').forEach(f => f.classList.remove('error'));
+}
+
+function fieldError(wrapId, errId, msg) {
+  document.getElementById(wrapId).classList.add('error');
+  document.getElementById(errId).textContent = msg;
+}
+
+// ── Password strength ────────────────────────────────────────────────
+function checkStrength(pw) {
+  const el = document.getElementById('pw-strength');
+  if (!pw) { el.classList.remove('show'); return; }
+  el.classList.add('show');
+
+  let score = 0;
+  if (pw.length >= 6)  score++;
+  if (pw.length >= 10) score++;
+  if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) score++;
+  if (/[0-9!@#$%^&*]/.test(pw)) score++;
+
+  const colors = ['#f75b5b','#f7934f','#f7d44f','#3ecf8e'];
+  const labels = ['Too short','Weak','Good','Strong'];
+  const bars   = ['bar1','bar2','bar3','bar4'];
+
+  bars.forEach((b, i) => {
+    document.getElementById(b).style.background = i < score ? colors[score - 1] : 'var(--bg-input)';
+  });
+  document.getElementById('pw-label').textContent = labels[score - 1] || 'Too short';
+  document.getElementById('pw-label').style.color = score > 0 ? colors[score - 1] : 'var(--text-muted)';
+}
+
+// ── Login ────────────────────────────────────────────────────────────
+async function doLogin() {
+  clearErrors();
+  const email = document.getElementById('l-email').value.trim();
+  const pw    = document.getElementById('l-pw').value;
+  let ok = true;
+
+  if (!email) { fieldError('lf-email-wrap','le-email','Email is required'); ok = false; }
+  if (!pw)    { fieldError('lf-pw-wrap','le-pw','Password is required');    ok = false; }
+  if (!ok) return;
+
+  const btn = document.getElementById('btn-login');
+  setLoading(btn, true);
+  try {
+    const res  = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ email, password: pw })
+    });
+    const data = await res.json();
+    if (!res.ok) { showError('login-error', data.error || 'Login failed'); return; }
+    window.location.href = '/';
+  } catch {
+    showError('login-error', 'Network error. Please try again.');
+  } finally {
+    setLoading(btn, false);
+  }
+}
+
+// ── Signup ───────────────────────────────────────────────────────────
+async function doSignup() {
+  clearErrors();
+  const name  = document.getElementById('s-name').value.trim();
+  const email = document.getElementById('s-email').value.trim();
+  const pw    = document.getElementById('s-pw').value;
+  const cpw   = document.getElementById('s-cpw').value;
+  let ok = true;
+
+  if (!name)       { fieldError('sf-name-wrap', 'se-name', 'Full name is required');          ok = false; }
+  if (!email)      { fieldError('sf-email-wrap','se-email','Email is required');               ok = false; }
+  if (pw.length < 6){ fieldError('sf-pw-wrap',  'se-pw',  'Minimum 6 characters');            ok = false; }
+  if (pw !== cpw)  { fieldError('sf-cpw-wrap',  'se-cpw', 'Passwords do not match');          ok = false; }
+  if (!ok) return;
+
+  const btn = document.getElementById('btn-signup');
+  setLoading(btn, true);
+  try {
+    const res  = await fetch('/api/auth/signup', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ name, email, password: pw })
+    });
+    const data = await res.json();
+    if (!res.ok) { showError('signup-error', data.error || 'Signup failed'); return; }
+    window.location.href = '/';
+  } catch {
+    showError('signup-error', 'Network error. Please try again.');
+  } finally {
+    setLoading(btn, false);
+  }
+}
+
+// Enter key support
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  const loginActive = document.getElementById('form-login').classList.contains('active');
+  if (loginActive) doLogin(); else doSignup();
+});
+</script>
+</body>
+</html>

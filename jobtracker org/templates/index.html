@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>ApplyTrack — Job & Internship Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">AT</div>
+    <div><span class="logo-text">ApplyTrack</span><span class="logo-sub">Career Hub</span></div>
+  </div>
+  <nav class="sidebar-nav">
+    <a href="#" class="nav-item active" data-view="dashboard">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard
+    </a>
+    <a href="#" class="nav-item" data-view="applications">
+      <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Applications
+    </a>
+    <a href="#" class="nav-item" data-view="reminders">
+      <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>Reminders
+      <span class="badge" id="reminder-badge" style="display:none">0</span>
+    </a>
+    <a href="#" class="nav-item" data-view="settings">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>Settings
+    </a>
+  </nav>
+  <div class="sidebar-export">
+    <div class="export-label">Export Data</div>
+    <div class="export-btns">
+      <a href="/api/export/csv" class="btn-export">📄 CSV</a>
+      <a href="/api/export/excel" class="btn-export">📊 Excel</a>
+    </div>
+  </div>
+  <div class="sidebar-footer">
+    <button class="btn-add-main" id="btn-open-add">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add Application
+    </button>
+  </div>
+</aside>
+
+<main class="main-content">
+  <header class="topbar">
+    <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+    <div class="topbar-title" id="topbar-title">Dashboard</div>
+    <div class="topbar-actions">
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="search-input" placeholder="Search company, role…"/>
+      </div>
+      <div class="user-menu" id="user-menu">
+        <div class="user-avatar" id="user-avatar">?</div>
+        <div class="user-info"><div class="user-name" id="user-name">…</div><div class="user-email" id="user-email">…</div></div>
+        <button class="btn-logout" id="btn-logout" title="Sign Out">
+          <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- DASHBOARD -->
+  <section class="view active" id="view-dashboard">
+    <div class="welcome-banner">
+      <div class="welcome-text"><h1>Welcome back! 👋</h1><p>Track every application, never miss a follow-up.</p></div>
+      <div class="welcome-art"><div class="art-circle c1"></div><div class="art-circle c2"></div><div class="art-circle c3"></div></div>
+    </div>
+    <div class="stats-grid" id="stats-grid">
+      <div class="stat-card" data-color="blue"><div class="stat-icon"><svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg></div><div class="stat-val" id="stat-total">0</div><div class="stat-lbl">Total Applications</div></div>
+      <div class="stat-card" data-color="green"><div class="stat-icon"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div><div class="stat-val" id="stat-active">0</div><div class="stat-lbl">Active / In Progress</div></div>
+      <div class="stat-card" data-color="orange"><div class="stat-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><div class="stat-val" id="stat-recent">0</div><div class="stat-lbl">Added This Week</div></div>
+      <div class="stat-card" data-color="purple"><div class="stat-icon"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/></svg></div><div class="stat-val" id="stat-reminders">0</div><div class="stat-lbl">Pending Reminders</div></div>
+    </div>
+    <div class="dashboard-bottom">
+      <div class="card pipeline-card"><div class="card-header"><h3>Application Pipeline</h3></div><div class="pipeline" id="pipeline"></div></div>
+      <div class="card recent-card"><div class="card-header"><h3>Recent Applications</h3><a href="#" class="see-all" data-view="applications">See all →</a></div><div id="recent-list"></div></div>
+    </div>
+    <div class="card tags-card" style="margin-top:20px">
+      <div class="card-header"><h3>🏷️ Top Skills / Tags</h3></div>
+      <div id="tags-cloud"></div>
+    </div>
+  </section>
+
+  <!-- APPLICATIONS -->
+  <section class="view" id="view-applications">
+    <div class="view-toolbar">
+      <div class="filter-group">
+        <select id="filter-status" class="filter-select"><option value="">All Statuses</option><option>Applied</option><option>Screening</option><option>Interview</option><option>Assessment</option><option>Offer</option><option>Accepted</option><option>Rejected</option><option>Withdrawn</option></select>
+        <select id="filter-type" class="filter-select"><option value="">All Types</option><option>Job</option><option>Internship</option><option>Freelance</option><option>Contract</option></select>
+        <select id="filter-tag" class="filter-select"><option value="">All Tags</option></select>
+      </div>
+      <div class="view-toggle">
+        <button class="toggle-btn active" id="view-grid-btn" title="Grid"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></button>
+        <button class="toggle-btn" id="view-list-btn" title="List"><svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></button>
+      </div>
+    </div>
+    <div class="apps-container grid-view" id="apps-container"></div>
+    <div class="empty-state" id="empty-state" style="display:none">
+      <div class="empty-icon">📋</div><h3>No applications yet</h3>
+      <p>Start tracking your job hunt!</p>
+      <button class="btn-primary" id="empty-add-btn">+ Add Application</button>
+    </div>
+  </section>
+
+  <!-- REMINDERS -->
+  <section class="view" id="view-reminders">
+    <div class="view-toolbar">
+      <div>
+        <h2 style="font-family:var(--font-display);font-size:1.3rem">Reminders</h2>
+        <p style="color:var(--text-secondary);font-size:.85rem;margin-top:4px">Past-due and today's reminders shown first</p>
+      </div>
+      <button class="btn-primary" id="btn-add-reminder">+ New Reminder</button>
+    </div>
+    <div id="reminder-list"></div>
+    <div class="empty-state" id="reminder-empty" style="display:none">
+      <div class="empty-icon">🔔</div><h3>All caught up!</h3><p>No pending reminders for today.</p>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="view" id="view-settings">
+    <div style="max-width:600px;margin:0 auto">
+      <h2 style="font-family:var(--font-display);font-size:1.5rem;margin-bottom:6px">Settings</h2>
+      <p style="color:var(--text-secondary);margin-bottom:28px">Manage your profile, password and email reminders</p>
+
+      <div class="settings-card">
+        <h3>👤 Profile</h3>
+        <div class="form-group"><label>Full Name</label><input type="text" id="st-name" placeholder="Your name"/></div>
+        <button class="btn-primary" id="btn-save-profile">Save Profile</button>
+      </div>
+
+      <div class="settings-card">
+        <h3>🔐 Change Password</h3>
+        <div class="form-group"><label>New Password</label><input type="password" id="st-pw" placeholder="Min 6 characters"/></div>
+        <div class="form-group"><label>Confirm New Password</label><input type="password" id="st-cpw" placeholder="Repeat password"/></div>
+        <button class="btn-primary" id="btn-save-pw">Update Password</button>
+      </div>
+
+      <div class="settings-card">
+        <h3>📧 Email Reminders</h3>
+        <p style="color:var(--text-secondary);font-size:.85rem;margin-bottom:16px">Get email alerts for due reminders. Uses Gmail SMTP — create an <a href="https://myaccount.google.com/apppasswords" target="_blank" style="color:var(--blue)">App Password</a> for your Gmail account.</p>
+        <div class="form-group"><label>Gmail Address</label><input type="email" id="st-smtp-email" placeholder="yourname@gmail.com"/></div>
+        <div class="form-group"><label>Gmail App Password</label><input type="password" id="st-smtp-pw" placeholder="xxxx xxxx xxxx xxxx"/></div>
+        <div class="toggle-row">
+          <span>Enable Email Reminders</span>
+          <label class="toggle-switch"><input type="checkbox" id="st-email-toggle"><span class="toggle-slider"></span></label>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:16px">
+          <button class="btn-primary" id="btn-save-email">Save Email Settings</button>
+          <button class="btn-secondary" id="btn-test-email">Send Test Email</button>
+        </div>
+      </div>
+
+      <div class="settings-card">
+        <h3>📤 Export Your Data</h3>
+        <p style="color:var(--text-secondary);font-size:.85rem;margin-bottom:16px">Download all your applications as a spreadsheet.</p>
+        <div style="display:flex;gap:12px">
+          <a href="/api/export/csv" class="btn-primary" style="text-decoration:none">📄 Export CSV</a>
+          <a href="/api/export/excel" class="btn-primary" style="text-decoration:none;background:linear-gradient(135deg,#3ecf8e,#059669)">📊 Export Excel</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Modal: Add/Edit Application -->
+<div class="modal-overlay" id="app-modal">
+  <div class="modal">
+    <div class="modal-header"><h2 id="modal-title">New Application</h2><button class="modal-close" id="modal-close">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="app-id"/>
+      <div class="form-grid">
+        <div class="form-group span-2"><label>Company Name *</label><input type="text" id="f-company" placeholder="e.g. Google, Infosys"/></div>
+        <div class="form-group span-2"><label>Role / Position *</label><input type="text" id="f-role" placeholder="e.g. Software Engineer Intern"/></div>
+        <div class="form-group"><label>Type</label><select id="f-type"><option>Job</option><option>Internship</option><option>Freelance</option><option>Contract</option></select></div>
+        <div class="form-group"><label>Status</label><select id="f-status"><option>Applied</option><option>Screening</option><option>Interview</option><option>Assessment</option><option>Offer</option><option>Accepted</option><option>Rejected</option><option>Withdrawn</option></select></div>
+        <div class="form-group"><label>Priority</label><select id="f-priority"><option>High</option><option selected>Medium</option><option>Low</option></select></div>
+        <div class="form-group"><label>Location</label><input type="text" id="f-location" placeholder="Remote / City"/></div>
+        <div class="form-group"><label>Salary / Stipend</label><input type="text" id="f-salary" placeholder="₹ or $"/></div>
+        <div class="form-group"><label>Applied On</label><input type="date" id="f-applied"/></div>
+        <div class="form-group"><label>Deadline</label><input type="date" id="f-deadline"/></div>
+        <div class="form-group span-2"><label>Job URL</label><input type="url" id="f-url" placeholder="https://…"/></div>
+        <div class="form-group span-2">
+          <label>Skills / Tags</label>
+          <div class="tags-input-wrap" id="tags-input-wrap">
+            <div class="tags-input-tags" id="tags-input-tags"></div>
+            <input type="text" id="tags-input" placeholder="Type skill & press Enter (e.g. Python, React)"/>
+          </div>
+        </div>
+        <div class="form-group span-2"><label>Notes</label><textarea id="f-notes" rows="3" placeholder="Interview tips, contacts, anything…"></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn-secondary" id="btn-cancel">Cancel</button><button class="btn-primary" id="btn-save">Save Application</button></div>
+  </div>
+</div>
+
+<!-- Modal: Reminder -->
+<div class="modal-overlay" id="reminder-modal">
+  <div class="modal modal-sm">
+    <div class="modal-header"><h2>New Reminder</h2><button class="modal-close" id="reminder-modal-close">✕</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label>Title</label><input type="text" id="r-title" placeholder="e.g. Follow up with HR"/></div>
+      <div class="form-group"><label>Remind On</label><input type="date" id="r-date"/></div>
+      <div class="form-group"><label>Linked Application (optional)</label><select id="r-app"><option value="">-- none --</option></select></div>
+    </div>
+    <div class="modal-footer"><button class="btn-secondary" id="r-cancel">Cancel</button><button class="btn-primary" id="r-save">Save Reminder</button></div>
+  </div>
+</div>
+
+<!-- Drawer -->
+<div class="drawer-overlay" id="drawer-overlay"></div>
+<div class="drawer" id="detail-drawer">
+  <div class="drawer-header">
+    <div><div class="drawer-company" id="d-company"></div><div class="drawer-role" id="d-role"></div></div>
+    <button class="modal-close" id="drawer-close">✕</button>
+  </div>
+  <div class="drawer-body" id="drawer-body"></div>
+  <div class="drawer-footer">
+    <button class="btn-secondary" id="d-edit">✏ Edit</button>
+    <button class="btn-danger" id="d-delete">🗑 Delete</button>
+  </div>
+</div>
+
+<div class="toast-container" id="toast-container"></div>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
